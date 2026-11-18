@@ -1,0 +1,21 @@
+{
+  "name": "zerogravity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Token-minimal AI IDE built on VSCodium with Claude Code CLI and Antigravity CLI",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -b packages/shared packages/lean-mcp packages/daemon packages/cli-adapters && npm --workspace=zerogravity-vscode run build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "rcedit": "^5.0.2",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}
