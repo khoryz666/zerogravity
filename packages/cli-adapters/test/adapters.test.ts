@@ -1,0 +1,133 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  buildAgyArgs,
+  buildClaudeArgs,
+  parseStreamJsonLine,
+  resolveRoute,
+  writeLeanMcpConfig,
+} from '../src/index.js';
+
+describe('@zerogravity/cli-adapters', () => {
+  it('builds strict token-minimal args for Claude Code CLI', () => {
+    const args = buildClaudeArgs({
+      prompt: 'fix bug',
+      cwd: process.cwd(),
+      model: 'sonnet',
+      effort: 'medium',
+      tier: 'tier2-frontier',
+      sessionId: 'sess-abc',
+      mcpConfigPath: '/tmp/lean.json',
+      strictLeanTools: true,
+    });
+
+    expect(args).toContain('-p');
+    expect(args).toContain('stream-json');
+    expect(args).toContain('--disable-slash-commands');
+    expect(args).toContain('--strict-mcp-config');
+    expect(args).toContain('--disallowedTools');
+    expect(args).toContain('Read,Grep,Bash');
+    expect(args).toContain('--resume');
+    expect(args).toContain('sess-abc');
+  });
+
+  it('builds token-minimal args for agy CLI', () => {
+    const args = buildAgyArgs({
+      prompt: 'summarize',
+      cwd: process.cwd(),
+      model: 'hydrogen',
+      effort: 'low',
+      tier: 'tier1-cheap',
+      mode: 'plan',
+      sessionId: 'conv-42',
+    });
+
+    expect(args).toEqual([
+      '--output-format',
+      'stream-json',
+      '--model',
+      'hydrogen',
+      '--effort',
+      'low',
+      '--disable-slash-commands',
+      '--mode',
+      'plan',
+      '--resume',
+      'conv-42',
+      '--print=summarize',
+    ]);
+  });
+
+  it('parses stream-json events including session, text, exact usage, and rate limits', () => {
+    const line1 = JSON.stringify({
+      type: 'result',
+      session_id: 's-123',
+      result: 'Patched cleanly.',
+      usage: {
+        input_tokens: 400,
+        cache_read_input_tokens: 1600,
+        output_tokens: 80,
+      },
+    });
+    const evs1 = parseStreamJsonLine(line1);
+    expect(evs1.find((e) => e.type === 'session')).toEqual({
+      type: 'session',
+      sessionId: 's-123',
+    });
+    expect(evs1.find((e) => e.type === 'text')).toEqual({
+      type: 'text',
+      text: 'Patched cleanly.',
+    });
+    expect(evs1.find((e) => e.type === 'usage')).toEqual({
+      type: 'usage',
+      inputTokens: 400,
+      cachedInputTokens: 1600,
+      outputTokens: 80,
+      measurementKind: 'exact',
+    });
+
+    const line2 = JSON.stringify({
+      type: 'error',
+      message: '429 Rate limit reached: retry after 60s',
+    });
+    const evs2 = parseStreamJsonLine(line2);
+    expect(evs2.some((e) => e.type === 'rate_limit')).toBe(true);
+  });
+
+  it('resolves default and custom tiered routes (agy hydrogen low <-> claude haiku low)', () => {
+    const defTier1 = resolveRoute('tier1-cheap');
+    expect(defTier1).toEqual({
+      provider: 'agy-cli',
+      model: 'gemini-4-hydrogen-low',
+      effort: 'low',
+    });
+
+    const defTier2 = resolveRoute('tier2-frontier');
+    expect(defTier2).toEqual({ provider: 'claude-cli', model: 'sonnet', effort: 'medium' });
+
+    const customTier1 = resolveRoute('tier1-cheap', {
+      tier1: { provider: 'claude-cli', model: 'haiku', effort: 'low' },
+      tier2: { provider: 'agy-cli', model: 'pro', effort: 'high' },
+    });
+    expect(customTier1).toEqual({ provider: 'claude-cli', model: 'haiku', effort: 'low' });
+  });
+
+  it('writes a valid Lean-Tools MCP config JSON', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zg-mcp-cfg-'));
+    try {
+      const cfgPath = writeLeanMcpConfig({
+        leanMcpEntryPath: path.join(tmpDir, 'index.js'),
+        outDir: tmpDir,
+      });
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as {
+        mcpServers: Record<string, { command: string; args: string[] }>;
+      };
+      expect(parsed.mcpServers['zerogravity-lean'].command).toBe(process.execPath);
+      expect(parsed.mcpServers['zerogravity-lean'].args[0]).toContain('index.js');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
