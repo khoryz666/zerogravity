@@ -10,7 +10,8 @@
     "build": "npm run build --workspaces --if-present",
     "typecheck": "tsc -b packages/shared packages/lean-mcp packages/daemon packages/cli-adapters && npm --workspace=zerogravity-vscode run build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
