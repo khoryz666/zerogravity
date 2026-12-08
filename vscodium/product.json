@@ -1,0 +1,27 @@
+{
+  "nameShort": "Zerogravity",
+  "nameLong": "Zerogravity IDE",
+  "applicationName": "zerogravity",
+  "dataFolderName": ".zerogravity",
+  "win32MutexName": "zerogravity",
+  "licenseName": "MIT",
+  "licenseUrl": "https://github.com/zerogravity-ide/zerogravity/blob/main/LICENSE",
+  "serverApplicationName": "zerogravity-server",
+  "serverDataFolderName": ".zerogravity-server",
+  "win32DirName": "Zerogravity",
+  "win32NameVersion": "Zerogravity",
+  "win32RegValueName": "Zerogravity",
+  "win32ShellNameShort": "Zerogravity",
+  "darwinBundleIdentifier": "dev.zerogravity.ide",
+  "linuxIconName": "zerogravity",
+  "urlProtocol": "zerogravity",
+  "extensionsGallery": {
+    "serviceUrl": "https://open-vsx.org/vscode/gallery",
+    "itemUrl": "https://open-vsx.org/vscode/item",
+    "resourceUrlTemplate": "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}",
+    "controlUrl": "https://open-vsx.org/vscode/control"
+  },
+  "enableTelemetry": false,
+  "sendASmile": false,
+  "quality": "stable"
+}

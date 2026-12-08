@@ -1,0 +1,135 @@
+{
+  "name": "zerogravity-vscode",
+  "displayName": "Zerogravity",
+  "description": "Token-minimal AI IDE engine for VSCodium & VS Code (Claude Code CLI + Antigravity CLI)",
+  "version": "0.1.0",
+  "publisher": "zerogravity",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "zerogravity",
+          "title": "Zerogravity",
+          "icon": "media/zerogravity.svg"
+        }
+      ]
+    },
+    "views": {
+      "zerogravity": [
+        {
+          "type": "webview",
+          "id": "zerogravity.chatView",
+          "name": "Agent & Pre-Flight"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "zerogravity.openChat",
+        "title": "Zerogravity: Focus Agent Sidebar"
+      },
+      {
+        "command": "zerogravity.inlineCommand",
+        "title": "Zerogravity: Inline Command (Lean Selection)"
+      },
+      {
+        "command": "zerogravity.codeLensAction",
+        "title": "Zerogravity: Run Symbol Action"
+      },
+      {
+        "command": "zerogravity.fixDiagnostic",
+        "title": "Zerogravity: Fix Diagnostic (Lean Context)"
+      },
+      {
+        "command": "zerogravity.configureRoutes",
+        "title": "Zerogravity: Switch Tier-1 / Tier-2 CLI Route"
+      },
+      {
+        "command": "zerogravity.probeAgyQuota",
+        "title": "Zerogravity: Probe agy Quota Usage"
+      },
+      {
+        "command": "zerogravity.createCheckpoint",
+        "title": "Zerogravity: Create Git Checkpoint"
+      },
+      {
+        "command": "zerogravity.restoreCheckpoint",
+        "title": "Zerogravity: Restore Git Checkpoint"
+      },
+      {
+        "command": "zerogravity.spawnSubagent",
+        "title": "Zerogravity: Spawn Isolated Subagent (Optional Worktree)"
+      },
+      {
+        "command": "zerogravity.inspectCustomizations",
+        "title": "Zerogravity: Inspect .agents/ Rules, Skills & Lazy MCPs"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "zerogravity.inlineCommand",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Zerogravity",
+      "properties": {
+        "zerogravity.enableCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Zerogravity inline CodeLenses above functions and classes."
+        },
+        "zerogravity.tier1Provider": {
+          "type": "string",
+          "enum": ["agy-cli", "claude-cli"],
+          "default": "agy-cli",
+          "description": "Tier-1 cheap/low-effort CLI provider."
+        },
+        "zerogravity.tier1Model": {
+          "type": "string",
+          "default": "hydrogen",
+          "description": "Tier-1 model name (e.g. hydrogen for agy, haiku for claude)."
+        },
+        "zerogravity.tier2Provider": {
+          "type": "string",
+          "enum": ["claude-cli", "agy-cli"],
+          "default": "claude-cli",
+          "description": "Tier-2 frontier CLI provider."
+        },
+        "zerogravity.tier2Model": {
+          "type": "string",
+          "default": "sonnet",
+          "description": "Tier-2 model name (e.g. sonnet/opus for claude, pro for agy)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zerogravity/daemon": "0.1.0",
+    "@zerogravity/lean-mcp": "0.1.0",
+    "@zerogravity/shared": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.95.0"
+  }
+}

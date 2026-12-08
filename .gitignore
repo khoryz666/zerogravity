@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.zerogravity/
+vscodium/build/
+vscodium/vscode/
+vscodium/vscodium/
+*.log
+*.db
+*.db-wal
+*.db-shm
